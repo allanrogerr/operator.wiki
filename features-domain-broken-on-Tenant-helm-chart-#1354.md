@@ -37,11 +37,12 @@ curl https://minio.tenant-lite.svc.cluster.local
 
 2a. Commented out "destroy_kind" from testing/check-helm.sh
 
+b. Added snippet to examples/kustomization/tenant-lite/tenant.yaml
 ```
     domains:
       minio:
-        - minio.tenant-lite.svc.cluster.local
-        - test.tenant-lite.svc.cluster.local
+        - minio.default.svc.cluster.local
+        - minio1.default.svc.cluster.local
 ```
 
 c. Run testing/check-helm.sh
@@ -50,5 +51,13 @@ d. Once complete, observe MINIO_DOMAIN and MINIO_SERVER_URL set correctly with
 ``` 
 k describe statefulset/minio1-pool-0 -n default
 ```
+<img width="885" alt="image" src="https://user-images.githubusercontent.com/16472240/210018828-d77006a0-3261-448e-b3a5-8e8a4238002d.png">
 
-e. Validate that MINIO_SERVER_URL is accessible
+
+e. Validate that MINIO_SERVER_URL is accessible with
+```
+k -n default exec -it minio1-pool-0-0 -- /bin/sh
+curl https://minio.default.svc.cluster.local
+```
+<img width="537" alt="image" src="https://user-images.githubusercontent.com/16472240/210020551-d32b5c01-61fe-4dfe-9b33-ce8f3409ed6e.png">
+
