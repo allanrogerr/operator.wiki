@@ -24,8 +24,16 @@ d. Once complete, observe MINIO_DOMAIN and MINIO_SERVER_URL set correctly with
 ``` 
 k describe statefulset/storage-lite-pool-0 -n tenant-lite
 ```
+<img width="928" alt="image" src="https://user-images.githubusercontent.com/16472240/210017708-f7aab752-cbfc-444f-b294-29fdf63a8bcf.png">
 
-e. Validate that MINIO_SERVER_URL is accessible
+
+e. Validate that MINIO_SERVER_URL is accessible with
+```
+k -n tenant-lite exec -it storage-lite-pool-0-0 -- /bin/sh
+curl https://minio.tenant-lite.svc.cluster.local
+```
+<img width="698" alt="image" src="https://user-images.githubusercontent.com/16472240/210017675-dd6b1fa7-7aec-4f63-ad84-0e818bc80206.png">
+
 
 2a. Commented out "destroy_kind" from testing/check-helm.sh
 
