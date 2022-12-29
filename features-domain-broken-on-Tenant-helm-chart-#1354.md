@@ -51,7 +51,7 @@ d. Once complete, observe MINIO_DOMAIN and MINIO_SERVER_URL set correctly with
 ``` 
 k describe statefulset/minio1-pool-0 -n default
 ```
-<img width="885" alt="image" src="https://user-images.githubusercontent.com/16472240/210018828-d77006a0-3261-448e-b3a5-8e8a4238002d.png">
+<img width="891" alt="image" src="https://user-images.githubusercontent.com/16472240/210020651-d60c9622-952c-4b9f-8b39-7066a087781f.png">
 
 
 e. Validate that MINIO_SERVER_URL is accessible with
