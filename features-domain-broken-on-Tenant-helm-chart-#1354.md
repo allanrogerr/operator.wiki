@@ -1,9 +1,9 @@
 Status: Open
 
-# Pull Request: 
+# Pull Request
 [Parse .spec.features.domains.minio array elements by allanrogerr · Pull Request #39 · allanrogerr/operator](https://github.com/allanrogerr/operator/pull/39) 
 
-# Issues: 
+# Issues
 [features domain broken on Tenant helm chart · Issue #1354 · minio/operator](https://github.com/minio/operator/issues/1354) 
 
 # Steps
