@@ -1,9 +1,9 @@
 Status: Open
 
-# Pull Request: 
+# Pull Request
 https://github.com/allanrogerr/operator/pull/39
 
-# Issues: 
+# Issues
 https://github.com/minio/operator/issues/1366
 https://github.com/minio/operator/issues/1310
 https://github.com/minio/operator/issues/1267
