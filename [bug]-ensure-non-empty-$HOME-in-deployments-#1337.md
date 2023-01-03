@@ -4,7 +4,7 @@ Status: Open
 None
 
 # Issues
-[[features domain broken on Tenant helm chart · Issue #1354 · minio/operator](https://github.com/minio/operator/issues/1354) ](https://github.com/minio/operator/issues/1337)
+https://github.com/minio/operator/issues/1337
 
 # Steps
 
