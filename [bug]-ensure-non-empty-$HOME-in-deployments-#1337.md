@@ -243,7 +243,7 @@ kubectl drain control-plane-k3s --ignore-daemonsets
 ```
 
 Modify toml
-See https://github.com/containerd/containerd/discussions/6162
+See https://github.com/containerd/containerd/discussions/6162 or https://raw.githubusercontent.com/containerd/containerd/main/docs/cri/config.md
 vi /etc/containerd/config.toml
 ```
          [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.crun]
