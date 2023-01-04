@@ -306,6 +306,13 @@ r. Modify the following in tenant and validate nodes are not working properly an
 ```
 minio: <ERROR> Unable to get mcConfigDir. exit status 2.
 ```
+NOTE: This is fixed if the following is added to tenant:
+```
+spec:
+  env:
+  - name: HOME
+    value: /
+```
 
 ```
 runtimeClassName: crun
