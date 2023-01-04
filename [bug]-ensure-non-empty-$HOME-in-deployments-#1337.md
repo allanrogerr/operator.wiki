@@ -332,8 +332,21 @@ b. Add under console and operator
 ```
 helm/operator/values.yaml
 ```
+as a child of operator and console
 ```
 runtimeClassName: runc
+```
+e.g.
+```
+# Default values for minio-operator.
+operator:
+...
+  ## Configure Runtime Class
+  runtimeClassName: runc
+console:
+...
+  ## Configure Runtime Class
+  runtimeClassName: runc
 ```
 
 c. Create a runtime class as soon as the cluster comes online, before the console and operator are deployed
@@ -360,3 +373,71 @@ k -n minio-operator describe pod/minio-operator-576dd8f499-m65sg | grep -i runti
 k -n minio-operator describe pod/minio-operator-576dd8f499-pxxsn | grep -i runtime
 ```
 <img width="674" alt="image" src="https://user-images.githubusercontent.com/16472240/210462293-0114cb76-c97a-4bdf-9484-4ef97890b054.png">
+
+
+# Steps: Add kustomize for console and operator
+a. Add to
+```
+
+```
+```
+{{- with .Values.operator.runtimeClassName }}
+runtimeClassName: 
+{{- toYaml . | nindent 8 }}
+{{- end }}
+```
+
+b. Add under console and operator
+```
+resources/base/console-ui.yaml
+resources/base/deployment.yaml
+```
+as a child of spec
+```
+runtimeClassName: runc
+```
+e.g.
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: console
+  labels:
+    app.kubernetes.io/instance: minio-operator
+    app.kubernetes.io/name: operator
+spec:
+    spec:
+      runtimeClassName: runc
+```
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minio-operator
+  namespace: minio-operator
+  labels:
+    app.kubernetes.io/instance: minio-operator
+    app.kubernetes.io/name: operator
+spec:
+    spec:
+      runtimeClassName: runc
+```
+
+c. Create a runtime class as soon as the cluster comes online, before the console and operator are deployed
+```
+cat <<EOF | kubectl apply -f -
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata:
+  name: runc
+handler: runc
+EOF
+```
+
+d. Observe console and operator as Running
+```
+k -n minio-operator get pods
+```
+
+e. Observe console and operator with ```runtimeClass=runc```
+```
