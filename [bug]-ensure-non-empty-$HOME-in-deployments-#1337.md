@@ -336,7 +336,7 @@ helm/operator/values.yaml
 runtimeClassName: runc
 ```
 
-c. Create a runtime class
+c. Create a runtime class as soon as the cluster comes online, before the console and operator are deployed
 ```
 cat <<EOF | kubectl apply -f -
 apiVersion: node.k8s.io/v1
@@ -346,3 +346,17 @@ metadata:
 handler: runc
 EOF
 ```
+
+d. Observe console and operator as Running
+```
+k -n minio-operator get pods
+```
+<img width="492" alt="image" src="https://user-images.githubusercontent.com/16472240/210462144-802b5b79-b7e4-4cbd-bf23-befe4fd7cb18.png">
+
+e. Observe console and operator with ```runtimeClass=runc```
+```
+k -n minio-operator describe pod/console-588bb55c87-v9pd7 | grep -i runtime
+k -n minio-operator describe pod/minio-operator-576dd8f499-m65sg | grep -i runtime
+k -n minio-operator describe pod/minio-operator-576dd8f499-pxxsn | grep -i runtime
+```
+<img width="674" alt="image" src="https://user-images.githubusercontent.com/16472240/210462293-0114cb76-c97a-4bdf-9484-4ef97890b054.png">
