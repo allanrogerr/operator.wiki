@@ -6,7 +6,7 @@ None
 # Issues
 https://github.com/minio/operator/issues/1337
 
-# Steps
+# Steps: Reproduce
 
 1a. Install multipass
 
@@ -313,4 +313,36 @@ minio: <ERROR> Unable to get mcConfigDir. exit status 2.
 
 ```
 runtimeClassName: runc
+```
+
+# Steps: Add helm for console and operator
+a. Add to
+```
+helm/operator/templates/operator-deployment.yaml
+helm/operator/templates/console-deployment.yaml
+```
+```
+{{- with .Values.operator.runtimeClassName }}
+runtimeClassName: 
+{{- toYaml . | nindent 8 }}
+{{- end }}
+```
+
+b. Add under console and operator
+```
+helm/operator/values.yaml
+```
+```
+runtimeClassName: runc
+```
+
+c. Create a runtime class
+```
+cat <<EOF | kubectl apply -f -
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata:
+  name: runc
+handler: runc
+EOF
 ```
