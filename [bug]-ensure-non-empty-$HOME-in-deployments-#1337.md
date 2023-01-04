@@ -139,7 +139,7 @@ sudo chown $(id -u):$(id -g) $HOME/.kube/config
 ```
 
 
-l. On each node
+l. On each node, assuming server is 192.168.64.13
 ```
 sudo kubeadm join 192.168.64.13:6443 --token 3uu7ox.ajvchyrf1e2ebjov --discovery-token-ca-cert-hash sha256:5bffe34b9e4598d62867a41f0ce92fb6259f7f1f55fd31ac7fbdb06fee0e3c44 
 ```
@@ -170,11 +170,7 @@ helm repo list
 ```
 
 
-n. Install operator NB. this can be run if tenant needs to be reinstalled
-helm upgrade --install --namespace default --create-namespace tenant ./helm/tenant
-
-
-m. Install with helm
+n. Install with helm
 ```
 export SCRIPT_DIR=$HOME/operator/testing
 mkdir -p /home/ubuntu/operator
@@ -187,7 +183,7 @@ quay.io/minio/operator:v4.5.5 in common.sh
 ```
     yq -i '.operator.image.tag = "quay.io/minio/operator:v4.5.5"' "${SCRIPT_DIR}/../helm/operator/values.yaml"
 ```
-OR modify deployment
+OR modify deployment after
 ```
 kubectl -n minio-operator edit deployment/minio-operator
 ```
@@ -197,7 +193,7 @@ Install a local path provisioner
 kubectl apply -f https://raw.githubusercontent.com/rancher/local-path-provisioner/master/deploy/local-path-storage.yaml
 ```
 
-Comment out kind functions
+Comment out kind functions (since these steps don't use kind)
 ```
 vi /home/ubuntu/operator/testing/check-helm.sh
 ```
@@ -306,14 +302,15 @@ runtimeClassName: runc
 ```
 
 
-r. Add to tenant and validate nodes are not working properly and failing with
+r. Modify the following in tenant and validate nodes are not working properly and failing with
 ```
 minio: <ERROR> Unable to get mcConfigDir. exit status 2.
 ```
 
 ```
-runtimeClassName: runc
+runtimeClassName: crun
 ```
+
 
 # Steps: Add helm for console and operator
 a. Add to
