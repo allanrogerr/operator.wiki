@@ -373,16 +373,7 @@ k -n minio-operator describe pod/minio-operator-576dd8f499-pxxsn | grep -i runti
 
 
 # Steps: Add kustomize for console and operator
-a. Add to
-```
-
-```
-```
-{{- with .Values.operator.runtimeClassName }}
-runtimeClassName: 
-{{- toYaml . | nindent 8 }}
-{{- end }}
-```
+a. Skip
 
 b. Add under console and operator
 ```
