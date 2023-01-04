@@ -159,12 +159,12 @@ sudo apt-get update
 sudo apt-get install helm
 ```
 
-# check version
+Check version
 ```
 helm version
 ```
 
-# available helm repo
+Check available helm repos
 ```
 helm repo list
 ```
