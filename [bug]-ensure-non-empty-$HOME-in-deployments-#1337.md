@@ -438,6 +438,13 @@ d. Observe console and operator as Running
 ```
 k -n minio-operator get pods
 ```
+<img width="544" alt="image" src="https://user-images.githubusercontent.com/16472240/210463918-e1428437-beee-4ca6-a0e3-2d51456577a0.png">
+
 
 e. Observe console and operator with ```runtimeClass=runc```
 ```
+k -n minio-operator describe pod/console-645b9f6678-m6v68 | grep -i runtime
+k -n minio-operator describe pod/minio-operator-5559795c86-lcmxj | grep -i runtime
+k -n minio-operator describe pod/minio-operator-5559795c86-tjmjv | grep -i runtime
+```
+<img width="926" alt="image" src="https://user-images.githubusercontent.com/16472240/210464019-edca063f-49b7-4589-ae4a-5d1fc3a400c3.png">
