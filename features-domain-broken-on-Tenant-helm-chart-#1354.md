@@ -93,7 +93,7 @@ curl https://minio.default.svc.cluster.local
 
 
 g. Validate tenant console accessible
-k port-forward service/storage-lite-console -n tenant-lite 9443 
+k port-forward service/minio1-console -n default 9443 
 Navigate to https://127.0.0.1:9443
 
 <img width="1728" alt="image" src="https://user-images.githubusercontent.com/16472240/210864737-a4612c95-61b2-4f39-8e17-a0f2e4d4d6f9.png">
