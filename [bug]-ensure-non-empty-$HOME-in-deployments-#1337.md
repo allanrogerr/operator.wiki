@@ -275,6 +275,31 @@ handler: runc
 EOF
 ```
 
+Apply a storage class
+```
+cat <<EOF | kubectl apply -f -
+apiVersion: v1
+items:
+- apiVersion: storage.k8s.io/v1
+  kind: StorageClass
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"storage.k8s.io/v1","kind":"StorageClass","metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"},"name":"standard"},"provisioner":"rancher.io/local-path","reclaimPolicy":"Delete","volumeBindingMode":"WaitForFirstConsumer"}
+      storageclass.kubernetes.io/is-default-class: "true"
+    creationTimestamp: "2022-12-30T22:33:06Z"
+    name: standard
+    resourceVersion: "278"
+    uid: 44d05183-5c38-4769-90cc-c3a8a7ccc4f1
+  provisioner: rancher.io/local-path
+  reclaimPolicy: Delete
+  volumeBindingMode: WaitForFirstConsumer
+kind: List
+metadata:
+  resourceVersion: ""
+EOF
+```
+
 On control plane, Uncordon
 ```
 kubectl uncordon kind-worker
