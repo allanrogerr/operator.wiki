@@ -1,6 +1,7 @@
 Status: Open
 
 # Pull Request
+https://github.com/minio/operator/pull/1393
 
 
 # Issues
