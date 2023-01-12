@@ -31,3 +31,8 @@ EOF
 ```
 
 6. Observe tenant pods with runc
+```
+k -n tenant-lite get pods
+k -n tenant-lite describe pod/storage-lite-pool-0-0 | grep "Runtime Class Name"
+```
+<img width="870" alt="image" src="https://user-images.githubusercontent.com/16472240/212010859-583bba6c-ffa2-47c8-9289-39e0cabbc171.png">
