@@ -9,6 +9,7 @@ RuntimeClassName is currently defined as a pointer to a string. It should simply
 # Tests
 
 1a. Clone ```https://github.com/allanrogerr/operator.git```
+
 1b. Checkout ```fix-runtimeclass-string```
 
 2. Comment out "destroy_kind" from testing/deploy-tenant.sh
