@@ -1,0 +1,33 @@
+Status: Open
+
+# Pull Request
+
+
+# Issues
+RuntimeClassName is currently defined as a pointer to a string. It should simply be a string to simplify downstream usage in console.
+
+# Tests
+
+1. 
+Clone https://github.com/allanrogerr/operator.git
+Checkout fix-runtimeclass-string
+
+2. Comment out "destroy_kind" from testing/deploy-tenant.sh
+
+3. Add ```runtimeClassName: runc``` to examples/kustomization/tenant-lite/tenant.yaml
+<img width="813" alt="image" src="https://user-images.githubusercontent.com/16472240/212009192-b8429a25-b809-4830-9d94-6c1a6cdaba2d.png">
+
+4. Run ```testing/deploy-tenant.sh```
+
+5. Define ```runc```
+```
+cat <<EOF | kubectl apply -f -
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata:
+  name: runc
+handler: runc
+EOF
+```
+
+6. Observe tenant pods with runc
