@@ -1,13 +1,14 @@
 ## Issue
 From Cesar, 
 _Issue comes from file github.com/minio/operator/pkg/resources/statefulsets/minio-statefulset.go:424 because we cannot longer support securityContext: {} in our Tenant Specification under pools option as before. I think we are trying to get some values from an empty context:_
-
-`	// Default to Pod values`
-	`if pool.SecurityContext != nil {`
-		`runAsNonRoot = *pool.SecurityContext.RunAsNonRoot`
-		`runAsUser = *pool.SecurityContext.RunAsUser`
-		`runAsGroup = *pool.SecurityContext.RunAsGroup`
-	`}`
+```
+	// Default to Pod values
+	if pool.SecurityContext != nil {
+		runAsNonRoot = *pool.SecurityContext.RunAsNonRoot
+		runAsUser = *pool.SecurityContext.RunAsUser
+		runAsGroup = *pool.SecurityContext.RunAsGroup
+	}
+```
 _PR was: https://github.com/minio/operator/pull/1372_
 
 _We should fix above issue/panic and still support securityContext: {} under pools in Tenant Specification._
