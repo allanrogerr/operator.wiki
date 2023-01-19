@@ -7,93 +7,180 @@ Status: Open
 [features domain broken on Tenant helm chart · Issue #1354 · minio/operator](https://github.com/minio/operator/issues/1354) 
 
 # Steps
+## Reproduce using operator 4.5.8
+1a. Clone https://github.com/allanrogerr/operator.git
+Checkout `parse-tenant-domain` and build
+Comment out "destroy_kind" from testing/deploy-tenant.sh
+Run `testing/deploy-tenant.sh`
+Once running, add to minio-operator deployment at `.spec.template.spec.containers.image`:
+```
+k -n minio-operator edit deployment/minio-operator
+```
 
-1a. Commented out "destroy_kind" from testing/deploy-tenant.sh
+```
+image: minio/operator:v4.5.8 
+```
 
-b. Added snippet to examples/kustomization/tenant-lite/tenant.yaml under .spec.features
+<img width="406" alt="image" src="https://user-images.githubusercontent.com/16472240/213320056-01249de0-2837-45d1-86e1-cfbcf9b44bd6.png">
+
+
+b. Edit tenant under .spec.features
 ```
   features:
     domains:
+      console: https://localhost:9443
       minio:
-        - minio.tenant-lite.svc.cluster.local
-        - test.tenant-lite.svc.cluster.local
-        - new.tenant-lite.svc.cluster.local:9090
-        - http://old.tenant-lite.svc.cluster.local
-        - rbitrary.domain.local
-        - minio.tenant-lite.svc.cluster.local
+      - http://minio.default.svc.cluster.local
+      - minio1.default.svc.cluster.local
+      - https://test.default.svc.cluster.local
+      - old.default.svc.cluster.local:9090
+      - minio.default.svc.cluster.local
+      - rbitrary.default.svc.cluster.local
+      - default.svc.cluster.local
 ```
 
 c. Run testing/deploy-tenant.sh
 
-d. Observe tenant stalled due to an http endpoint detected, util tenant was fixed
-<img width="782" alt="image" src="https://user-images.githubusercontent.com/16472240/210852479-a57207cb-29f8-4612-af21-7c91726ff1a0.png">
-
-
-e. Once complete, observe MINIO_DOMAIN and MINIO_SERVER_URL set correctly with
-``` 
-k describe statefulset/storage-lite-pool-0 -n tenant-lite
-```
-<img width="1609" alt="image" src="https://user-images.githubusercontent.com/16472240/210855721-a270baf7-0354-4680-bfcb-c9c48c87468f.png">
-
-
-f. Validate that MINIO_SERVER_URL is accessible with
-```
-k -n tenant-lite exec -it storage-lite-pool-0-0 -- /bin/sh
-curl https://minio.tenant-lite.svc.cluster.local
-```
-<img width="698" alt="image" src="https://user-images.githubusercontent.com/16472240/210017675-dd6b1fa7-7aec-4f63-ad84-0e818bc80206.png">
-
-
-g. Validate tenant console accessible
-k port-forward service/storage-lite-console -n tenant-lite 9443 
-Navigate to https://127.0.0.1:9443
-<img width="1728" alt="image" src="https://user-images.githubusercontent.com/16472240/210861065-9c473aa6-6a8e-41f5-b87d-e648beda0ca0.png">
-
-
-
-
-2a. Commented out "destroy_kind" from testing/check-helm.sh
-
-
-b. Added snippet to helm/tenant/values.yaml
+d. Observe
+* no overlapping domains are reported. default.svc.cluster.local should cause an overlap
+* strings with prefix https? are missing
+Tenant
 ```
   features:
     domains:
+      console: https://localhost:9443
       minio:
-        - minio.default.svc.cluster.local
-        - minio1.default.svc.cluster.local
-        - test.default.svc.cluster.local
-        - old.default.svc.cluster.local:9090
-        - minio.default.svc.cluster.local
-        - rbitrary.default.svc.cluster.local
-        - default.svc.cluster.local
+      - http://minio.default.svc.cluster.local
+      - minio1.default.svc.cluster.local
+      - https://test.default.svc.cluster.local
+      - old.default.svc.cluster.local:9090
+      - minio.default.svc.cluster.local
+      - rbitrary.default.svc.cluster.local
+      - default.svc.cluster.local
+
+```
+Statefulset
+```
+        - name: MINIO_BROWSER_REDIRECT_URL
+          value: https://localhost:9443
+        - name: MINIO_DOMAIN
+          value: ',minio.default.svc.cluster.local,test.default.svc.cluster.local,,,,'
+        - name: MINIO_SERVER_URL
+          value: default.svc.cluster.local
+```
+e. Observe pods do not start:
+```
+➜  operator git:(parse-tenant-domain) ✗ k -n tenant-lite get pods                            
+NAME                                           READY   STATUS             RESTARTS       AGE
+storage-lite-log-0                             1/1     Running            0              40m
+storage-lite-log-search-api-5685f95857-xx9t5   1/1     Running            4 (39m ago)    40m
+storage-lite-pool-0-0                          1/1     Running            0              15m
+storage-lite-pool-0-1                          1/1     Running            0              15m
+storage-lite-pool-0-2                          0/1     CrashLoopBackOff   5 (106s ago)   4m47s
+storage-lite-pool-0-3                          0/1     CrashLoopBackOff   5 (2m6s ago)   4m51s
+storage-lite-prometheus-0                      2/2     Running            0              38m
+➜  operator git:(parse-tenant-domain) ✗ k -n tenant-lite logs pod/storage-lite-pool-0-2
+ERROR Invalid MINIO_SERVER_URL value in environment variable: unexpected scheme found 
+```
+
+f. Remove minio domain modification. Observe pods start. Observe console accessible on reported urls:
+```
+API: https://minio.tenant-lite.svc.cluster.local 
+Console: https://localhost:9443 
+```
+<img width="714" alt="image" src="https://user-images.githubusercontent.com/16472240/213324310-698644f6-c349-43ab-b2a3-4394fc64fc39.png">
+
+➜  operator git:(parse-tenant-domain) ✗ k -n tenant-lite get pods                            
+NAME                                           READY   STATUS    RESTARTS      AGE
+storage-lite-log-0                             1/1     Running   0             55m
+storage-lite-log-search-api-5685f95857-xx9t5   1/1     Running   4 (55m ago)   55m
+storage-lite-pool-0-0                          1/1     Running   0             2m42s
+storage-lite-pool-0-1                          1/1     Running   0             2m45s
+storage-lite-pool-0-2                          1/1     Running   0             2m48s
+storage-lite-pool-0-3                          1/1     Running   0             2m51s
+storage-lite-prometheus-0                      2/2     Running   0             53m
+
+##Fix
+## Fix using operator -
+1a. Edit minio-operator deployment at `.spec.template.spec.containers.image`:
+```
+k -n minio-operator edit deployment/minio-operator
+```
+
+```
+image: minio/operator:noop
+```
+<img width="412" alt="image" src="https://user-images.githubusercontent.com/16472240/213322196-720c5624-e488-4032-8611-d86f0060a19e.png">
+
+
+b. Edit tenant under .spec.features
+```
+  features:
+    domains:
+      console: localhost:9443
+      minio:
+      - http://minio.default.svc.cluster.local
+      - minio1.default.svc.cluster.local
+      - https://test.default.svc.cluster.local
+      - old.default.svc.cluster.local:9090
+      - minio.default.svc.cluster.local
+      - rbitrary.default.svc.cluster.local
+      - default.svc.cluster.local
 ```
 
 
-c. Run testing/check-helm.sh
+c. Observe
+* overlapping domains are reported. default.svc.cluster.local caused an overlap. This entry was then removed.
+<img width="414" alt="image" src="https://user-images.githubusercontent.com/16472240/213325038-c2847e27-aac4-4dce-9a94-ad901b2414ae.png">
 
-
-d. Observe duplicate domain issue, until fixed in tenant
-<img width="532" alt="image" src="https://user-images.githubusercontent.com/16472240/210856910-8258d292-38ae-4032-b152-979844ab00fa.png">
-
-
-e. Once complete, observe MINIO_DOMAIN and MINIO_SERVER_URL set correctly with
-``` 
-k describe statefulset/minio1-pool-0 -n default
+* strings with prefix https? are available without their prefixes
+Tenant
 ```
-<img width="1590" alt="image" src="https://user-images.githubusercontent.com/16472240/210857376-498faaab-be92-4288-9193-77c4376571bb.png">
-
-
-f. Validate that MINIO_SERVER_URL is accessible with
+  features:
+    domains:
+      console: localhost:9443
+      minio:
+      - http://minio.default.svc.cluster.local
+      - minio1.default.svc.cluster.local
+      - https://test.default.svc.cluster.local
+      - old.default.svc.cluster.local:9090
+      - minio.default.svc.cluster.local
+      - rbitrary.default.svc.cluster.local
 ```
-k -n default exec -it minio1-pool-0-0 -- /bin/sh
-curl https://minio.default.svc.cluster.local
+Statefulset
 ```
-<img width="537" alt="image" src="https://user-images.githubusercontent.com/16472240/210020551-d32b5c01-61fe-4dfe-9b33-ce8f3409ed6e.png">
+        - name: MINIO_BROWSER_REDIRECT_URL
+          value: https://localhost:9443
+        - name: MINIO_DOMAIN
+          value: minio.default.svc.cluster.local,minio1.default.svc.cluster.local,test.default.svc.cluster.local,old.default.svc.cluster.local,minio.default.svc.cluster.local,rbitrary.default.svc.cluster.local
+        - name: MINIO_SERVER_URL
+          value: https://minio.tenant-lite.svc.cluster.local:443
+```
+d. Observe pods start:
+```
+➜  operator git:(parse-tenant-domain) ✗ k -n tenant-lite get pods  
+NAME                                           READY   STATUS    RESTARTS      AGE
+storage-lite-log-0                             1/1     Running   0             73m
+storage-lite-log-search-api-5685f95857-xx9t5   1/1     Running   4 (72m ago)   73m
+storage-lite-pool-0-0                          1/1     Running   0             5m45s
+storage-lite-pool-0-1                          1/1     Running   0             5m48s
+storage-lite-pool-0-2                          1/1     Running   0             5m52s
+storage-lite-pool-0-3                          1/1     Running   0             5m56s
+storage-lite-prometheus-0                      2/2     Running   0             71m
+```
+
+e. Validate that the urls are accessible with
+```
+k -n tenant-lite exec -it storage-lite-pool-0-0 -- /bin/sh
+curl https://localhost:9443
+curl https://minio.tenant-lite.svc.cluster.local:443
+```
+<img width="704" alt="image" src="https://user-images.githubusercontent.com/16472240/213326615-e8625f1a-adfe-4ca6-8c8f-686bc5894e86.png">
 
 
-g. Validate tenant console accessible
-k port-forward service/minio1-console -n default 9443 
-Navigate to https://127.0.0.1:9443
-
-<img width="1728" alt="image" src="https://user-images.githubusercontent.com/16472240/210864737-a4612c95-61b2-4f39-8e17-a0f2e4d4d6f9.png">
+f. Validate tenant console accessible
+```
+k port-forward service/storage-lite-console -n tenant-lite 9443 
+```
+Navigate to https://localhost:9443
+<img width="1047" alt="image" src="https://user-images.githubusercontent.com/16472240/213326842-eb1b1f2c-b396-4c0a-9074-38ed97d0ce50.png">
