@@ -101,7 +101,7 @@ storage-lite-pool-0-3                          1/1     Running   0             2
 storage-lite-prometheus-0                      2/2     Running   0             53m
 
 ##Fix
-## Fix using operator -
+## Fix using operator https://github.com/allanrogerr/operator/tree/parse-tenant-domain
 1a. Edit minio-operator deployment at `.spec.template.spec.containers.image`:
 ```
 k -n minio-operator edit deployment/minio-operator
