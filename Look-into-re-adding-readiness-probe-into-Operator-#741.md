@@ -47,6 +47,19 @@ EOF
 2. Change console service:
 spec.type is NodePort
 spec.ports[0].nodePort is 30080
+```
+spec:
+  ports:
+    - name: http
+      port: 9090
+      nodePort: 30080
+    - name: https
+      port: 9443
+      nodePort: 30965
+  selector:
+    app: console
+  type: NodePort
+```
 
 3. Comment out destroy_kind from testing/deploy-tenant.sh
 
@@ -64,19 +77,34 @@ kubectl wait --namespace minio-operator \
 
 
 5. Get JWT
-Login http://localhost:9090/login with token
+Login http://localhost:30080/login with token
 ```
 k -n minio-operator get secret console-sa-secret -o jsonpath="{.data.token}" | base64 -d | pbcopy
 ```
 
 
-5. In UI, Setup tenant "storage-lite" under namespace "tenant-lite" WITHOUT TLS and no CPU nor memory default
+6. In UI, Setup tenant "storage-lite" under namespace "tenant-lite" WITHOUT TLS and no CPU nor memory default
 It is convenient to save access details
-e.g.Access Key:wRQjgH5eRs81Rmw3Secret Key:LZwBPm8WDPHiaQ88nbV3RD6O6isWUHYi
+e.g.Access Key: g3mHo4JOYTZOxt9d
+Secret Key: 8htxt5nEfzMPeGw8pTYZIlhXpS0jvuSb
 
 
+7. Change image and readiness probe of tenant:
+```
+spec:
+  image: docker.io/allanrogerreid/minio:latest
+  ## Specification for MinIO Pool(s) in this Tenant.
+  readiness:
+    httpGet:
+      port: 9000
+      path: /minio/health/ready
+      scheme: HTTPS
+    initialDelaySeconds: 5
+    periodSeconds: 1
+```
 
-6. Obtain login details to tenant console and login to http://localhost:9090/login, if needed or possible. If not continue to next step
+
+8. Obtain login details to tenant console and login to http://localhost:9090/login, if needed or possible. If not continue to next step
 ```
 export TENANT_CONFIG_SECRET=$(kubectl -n tenant-lite get tenants storage-lite -o jsonpath="{.spec.configuration.name}")
 export USER=$(kubectl -n tenant-lite get secrets "$TENANT_CONFIG_SECRET" -o go-template='{{index .data "config.env"|base64decode }}' | grep 'export MINIO_ROOT_USER="' | sed -e 's/export MINIO_ROOT_USER="//g' | sed -e 's/"//g')
@@ -84,16 +112,15 @@ PASSWORD=$(kubectl -n tenant-lite get secrets "$TENANT_CONFIG_SECRET" -o go-temp
 ```
 
 
-7. Once in tenant UI create bucket "data" with access public.
-Or this can be done programmatically
-Kill current port forwardCreate port-forward to tenant hl service
+9. 
+Create port-forward to tenant hl service
 ```
 kubectl port-forward svc/storage-lite-hl -n tenant-lite 9000:9000
 ```
 
 Create alias and bucket with appropriate access level
 ```
-sudo mc alias set minios3 http://home.k8s.local:10080 $USER $PASSWORD --insecure
+sudo mc alias set minios3 http://localhost:9000 $USER $PASSWORD --insecure
 sudo mc mb minios3/data
 sudo mc admin policy remove minios3 readwrite
 sudo mc anonymous list minios3/data
@@ -105,7 +132,7 @@ Validate http e.g. http://localhost:9000/data/42489388690_1f48eec1cc_o.jpg
 
 
 
-8. Deploy an Ingress controller
+10. Deploy an Ingress controller
 ```
 #Ingress NGINX
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
@@ -118,7 +145,7 @@ kubectl wait --namespace ingress-nginx \
 ```
 
 
-9. Deploy Ingress
+11. Deploy Ingress
 ```
 cat <<EOF | kubectl apply -f -
 apiVersion: networking.k8s.io/v1
@@ -149,7 +176,7 @@ spec:
       port:
         number: 9000
   rules:
-  - host: home.k8s.local
+  - host: localhost
     http:
       paths:
       - path: /
@@ -163,13 +190,13 @@ EOF
 ```
 
 
-10.
-Since port 10080 is the hostport, allow browser access e.g.  Validate access, after killing port forward temporarily http://home.k8s.local:10080/data/42489388690_1f48eec1cc_o.jpg
+12.
+Since port 10080 is the hostport, allow browser access e.g.  Validate access, after killing port forward temporarily http://localhost:10080/data/42489388690_1f48eec1cc_o.jpg
 
 
 11. 
-Test without readiness probe
-curl_benchmark.sh
+Test 
+/Users/allanreid/Documents/MinIO/curl_benchmark.sh http://localhost:10080/data/42489388690_1f48eec1cc_o.jpg
 ```
 #!/bin/bash
 printf 'namelookup\tconnect\t\tappconnect\tpretransfer\tredirect\tstarttransfer\ttotal\t\tresponse_code\n'
@@ -194,11 +221,12 @@ curl-format
 
 Delete pods and try to access resource
 ```
-for i in {0..3}; do; k -n tenant-lite delete pod/storage-lite-pool-0-$i; done;
-for i in {4..7}; do; k -n tenant-lite delete pod/storage-lite-pool-0-$i; done; 
+for i in {0..1}; do; k -n tenant-lite delete pod/storage-lite-pool-0-$i; done;
 ```
 
 $HOME/Documents/MinIO/curl_benchmark.sh http://home.k8s.local:10080/data/42489388690_1f48eec1cc_o.jpg
+
+----
 
 Observe multiple failures after file is deleted
 ```
