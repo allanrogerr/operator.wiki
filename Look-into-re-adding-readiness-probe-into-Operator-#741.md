@@ -11,11 +11,6 @@ kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 nodes:
 - role: control-plane
-    extraPortMappings:
-    - containerPort: 30080
-      hostPort: 30080
-      listenAddress: "127.0.0.1"
-      protocol: TCP
   kubeadmConfigPatches:
   - |
     kind: InitConfiguration
@@ -23,6 +18,10 @@ nodes:
       kubeletExtraArgs:
         node-labels: "ingress-ready=true"
   extraPortMappings:
+  - containerPort: 30080
+    hostPort: 30080
+    listenAddress: "127.0.0.1"
+    protocol: TCP
   - containerPort: 80
     hostPort: 10080
     protocol: TCP
