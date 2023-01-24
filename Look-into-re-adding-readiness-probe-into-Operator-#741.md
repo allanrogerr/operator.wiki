@@ -11,6 +11,11 @@ kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 nodes:
 - role: control-plane
+    extraPortMappings:
+    - containerPort: 30080
+      hostPort: 30080
+      listenAddress: "127.0.0.1"
+      protocol: TCP
   kubeadmConfigPatches:
   - |
     kind: InitConfiguration
@@ -40,8 +45,14 @@ nodes:
 EOF
 ```
 
+2. Change console service:
+spec.type is NodePort
+spec.ports[0].nodePort is 30080
 
-2. Install operator only
+3. Comment out destroy_kind from testing/deploy-tenant.sh
+
+
+4. Install operator only
 ```
 (cd "testing/.." && TAG=minio/operator:noop make docker) # will not change your shell's current directory
 kind load docker-image minio/operator:noop
@@ -53,13 +64,7 @@ kubectl wait --namespace minio-operator \
 ```
 
 
-3. Port-forward to console
-```
-k port-forward service/console -n minio-operator 9090
-```
-
-
-4. Get JWT
+5. Get JWT
 Login http://localhost:9090/login with token
 ```
 k -n minio-operator get secret console-sa-secret -o jsonpath="{.data.token}" | base64 -d | pbcopy
